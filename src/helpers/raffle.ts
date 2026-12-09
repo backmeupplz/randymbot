@@ -14,6 +14,13 @@ import { HydratedDocument } from 'mongoose'
 import { keyboard } from './promo'
 import { promo } from './promoBot'
 
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+}
+
 /**
  * Starting a new raffle
  * @param ctx Context of the message that started
@@ -408,7 +415,7 @@ export async function finishRaffle(raffle: Raffle, ctx: ContextMessageUpdate, de
   // Announce winner
   if (winners.length == 1) {
     const winner = winners[0].winner
-    const name = winners[0].name.replace('<', '').replace('>', '')
+    const name = escapeHtml(winners[0].name)
     let text: string
     if (raffle.winnerMessage) {
       text = raffle.winnerMessage.text
@@ -427,7 +434,7 @@ export async function finishRaffle(raffle: Raffle, ctx: ContextMessageUpdate, de
     }
     await announceWinners(ctx, raffle, chat, text)
   } else {
-    const names = winners.map((w) => w.name.replace('<', '').replace('>', ''))
+    const names = winners.map((w) => escapeHtml(w.name))
     if (names.length <= 50 || raffle.winnerMessage) {
       let text: string
       if (raffle.winnerMessage) {
