@@ -1,4 +1,4 @@
-FROM node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS build
+FROM node:22.24.0-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS build
 WORKDIR /app
 COPY package.json yarn.lock ./
 # yarn 1 corrupts a cache two installs write at once
@@ -8,7 +8,7 @@ COPY src src
 RUN yarn build-ts
 
 # Only the runtime dependencies and the compiled code: a smaller image exports and starts faster
-FROM node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+FROM node:22.24.0-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
 # Pull Debian security fixes the base image doesn't carry yet
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 WORKDIR /app
