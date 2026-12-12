@@ -1,7 +1,7 @@
 // Dependencies
 import * as mongoose from 'mongoose'
 
-// Keep Mongoose 6's strict filters and silence its Mongoose 7 deprecation warning
+// Keep strict filters: unknown fields are dropped from queries (Mongoose 7+ defaults to false)
 mongoose.set('strictQuery', true)
 
 // Connect to mongoose
