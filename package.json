@@ -20,7 +20,7 @@
     "lodash": "^4.17.21",
     "mongoose": "^9.13.4",
     "reflect-metadata": "^0.1.13",
-    "telegraf": "^3.32.0"
+    "telegraf": "3.32.0"
   },
   "devDependencies": {
     "@types/dotenv": "^6.1.1",
