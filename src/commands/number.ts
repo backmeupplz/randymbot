@@ -3,6 +3,10 @@ import { checkIfAdmin } from '../helpers/checkAdmin'
 import { findChat } from '../models/chat'
 import { loc } from '../helpers/locale'
 import { getChatIdForConfig } from '../helpers/getChatIdForConfig'
+import {
+  parseWinnersNumber,
+  winnersNumberFromCommand,
+} from '../helpers/winnersNumber'
 
 /**
  * Setting up the number command
@@ -17,15 +21,12 @@ export function setupNumber(bot: Telegraf<ContextMessageUpdate>) {
     }
     // Get chat
     let chat = await findChat(chatId)
-    // Check if `/number XXX` format
-    const numberString = (ctx.message || ctx.channelPost).text.substr(8).trim()
-    if (
-      numberString &&
-      !isNaN(+numberString) &&
-      +numberString > 0 &&
-      +numberString < 10000000
-    ) {
-      chat.number = +numberString
+    // Check if `/number XXX` format (also `/number@bot XXX` in groups)
+    const number = winnersNumberFromCommand(
+      (ctx.message || ctx.channelPost).text
+    )
+    if (number) {
+      chat.number = number
       chat = await chat.save()
       // Reply
       return ctx.reply(loc('number_selected', chat.language), {
@@ -54,10 +55,14 @@ export function setupNumberCallback(bot: Telegraf<ContextMessageUpdate>) {
     if (!chatId) {
       return
     }
+    // Callback data can be forged, so validate it like the command does:
+    // Number('abc') is NaN and a negative or fractional count would
+    // corrupt chat.number
+    const number = parseWinnersNumber(datas[1])
+    if (!number) return
     // Get chat
     let chat = await findChat(chatId)
-    // Save language
-    chat.number = Number(datas[1])
+    chat.number = number
     chat = await chat.save()
     // Update message
     try {
